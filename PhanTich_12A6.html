@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phân Tích Kết Quả Tốt Nghiệp - Lớp 12A6</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --blue-dark: #1a3c6e;
+    --blue-mid:  #2563eb;
+    --blue-light:#dbeafe;
+    --green:     #16a34a;
+    --green-bg:  #dcfce7;
+    --red:       #dc2626;
+    --red-bg:    #fee2e2;
+    --yellow:    #ca8a04;
+    --yellow-bg: #fef9c3;
+    --gray-bg:   #f8fafc;
+    --border:    #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: var(--gray-bg); color: #1e293b; }
+
+  /* ── HEADER ── */
+  .hero {
+    background: linear-gradient(135deg, #1a3c6e 0%, #2563eb 60%, #3b82f6 100%);
+    color: #fff; padding: 48px 32px 40px; text-align: center;
+  }
+  .hero .school { font-size: 13px; letter-spacing: 2px; opacity:.8; margin-bottom:6px; }
+  .hero h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 4px; }
+  .hero h2 { font-size: 1.3rem; font-weight: 400; opacity: .85; }
+  .hero .date { margin-top: 10px; font-size: 13px; opacity:.7; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px; }
+  .section-title {
+    font-size: 1.15rem; font-weight: 700; color: var(--blue-dark);
+    border-left: 4px solid var(--blue-mid); padding-left: 12px;
+    margin: 36px 0 18px;
+  }
+
+  /* ── STAT CARDS ── */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 16px; margin-bottom: 8px; }
+  .card {
+    background: #fff; border-radius: 14px; padding: 22px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07); border-top: 4px solid var(--blue-mid);
+    text-align: center;
+  }
+  .card.green { border-color: var(--green); }
+  .card.red   { border-color: var(--red); }
+  .card.gold  { border-color: #f59e0b; }
+  .card .val  { font-size: 2.4rem; font-weight: 800; color: var(--blue-dark); }
+  .card.green .val { color: var(--green); }
+  .card.red   .val { color: var(--red); }
+  .card.gold  .val { color: #b45309; }
+  .card .lbl  { font-size: .82rem; color: #64748b; margin-top: 4px; }
+
+  /* ── CHART GRID ── */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .chart-box {
+    background: #fff; border-radius: 14px; padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  }
+  .chart-box h3 { font-size: .95rem; color: var(--blue-dark); margin-bottom: 16px; font-weight:700; }
+  .chart-box canvas { max-height: 280px; }
+  .chart-full { grid-column: 1 / -1; }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; }
+  thead tr { background: var(--blue-dark); color:#fff; }
+  thead th { padding: 12px 10px; text-align:center; font-weight:600; white-space:nowrap; }
+  thead th.left { text-align:left; }
+  tbody tr:nth-child(even) { background:#f8fafc; }
+  tbody tr:hover { background:#eff6ff; }
+  tbody td { padding: 9px 10px; text-align:center; border-bottom: 1px solid var(--border); }
+  tbody td.left { text-align:left; font-weight:600; }
+  .badge {
+    display:inline-block; padding:2px 10px; border-radius:20px; font-size:.78rem; font-weight:700;
+  }
+  .badge-dau   { background:var(--green-bg); color:var(--green); }
+  .badge-hong  { background:var(--red-bg);   color:var(--red); }
+  .badge-gioi  { background:#dcfce7; color:#15803d; }
+  .badge-kha   { background:#dbeafe; color:#1d4ed8; }
+  .badge-tb    { background:#fef9c3; color:#a16207; }
+  .score-gioi  { color:#15803d; font-weight:700; }
+  .score-kha   { color:#1d4ed8; font-weight:700; }
+  .score-tb    { color:#a16207; font-weight:700; }
+  .score-hong  { color:var(--red); font-weight:700; }
+
+  /* ── TOP ── */
+  .top-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; }
+  .top-card {
+    background:#fff; border-radius:14px; padding:20px 16px; text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.07); border:2px solid var(--border);
+    transition:transform .2s;
+  }
+  .top-card:hover { transform:translateY(-3px); }
+  .top-card.rank1 { border-color:#f59e0b; background:linear-gradient(135deg,#fffbeb,#fef3c7); }
+  .top-card.rank2 { border-color:#94a3b8; background:linear-gradient(135deg,#f8fafc,#f1f5f9); }
+  .top-card.rank3 { border-color:#b45309; background:linear-gradient(135deg,#fff7ed,#ffedd5); }
+  .rank-badge { font-size:2rem; margin-bottom:6px; }
+  .top-name { font-weight:700; font-size:.95rem; color:var(--blue-dark); margin-bottom:4px; }
+  .top-score { font-size:1.8rem; font-weight:800; color:var(--green); }
+  .top-gt { font-size:.8rem; color:#64748b; }
+
+  /* ── PROGRESS BARS ── */
+  .prog-row { margin-bottom:14px; }
+  .prog-label { display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:5px; }
+  .prog-label span:last-child { font-weight:700; color:var(--blue-dark); }
+  .prog-bar { height:10px; border-radius:99px; background:#e2e8f0; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:99px; transition:width .8s ease; }
+
+  /* ── SUBJECT AVG ── */
+  .subj-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+  .subj-card {
+    background:#fff; border-radius:12px; padding:16px 12px; text-align:center;
+    box-shadow:0 1px 6px rgba(0,0,0,.07);
+  }
+  .subj-name { font-size:.78rem; color:#64748b; margin-bottom:6px; }
+  .subj-val  { font-size:1.6rem; font-weight:800; color:var(--blue-dark); }
+
+  footer { text-align:center; padding:24px; color:#94a3b8; font-size:.8rem; }
+
+  @media(max-width:700px){
+    .chart-grid { grid-template-columns:1fr; }
+    .hero h1 { font-size:1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="school">SỞ GIÁO DỤC VÀ ĐÀO TẠO TP. HỒ CHÍ MINH &nbsp;·&nbsp; THPT XUYÊN MỘC</div>
+  <h1>Phân Tích Kết Quả Thi Tốt Nghiệp THPT 2026</h1>
+  <h2>Lớp 12A6</h2>
+  <div class="date">Ngày 25 tháng 7 năm 2026</div>
+</div>
+
+<div class="container">
+
+  <!-- ① TỔNG QUAN -->
+  <div class="section-title">① TỔNG QUAN KẾT QUẢ</div>
+  <div class="cards">
+    <div class="card"><div class="val">30</div><div class="lbl">Tổng số học sinh</div></div>
+    <div class="card green"><div class="val">29</div><div class="lbl">Học sinh đậu TN (96.7%)</div></div>
+    <div class="card red"><div class="val">1</div><div class="lbl">Học sinh hỏng (3.3%)</div></div>
+    <div class="card gold"><div class="val">5</div><div class="lbl">Loại Giỏi (≥ 8.0)</div></div>
+    <div class="card"><div class="val">21</div><div class="lbl">Loại Khá (6.5–7.99)</div></div>
+    <div class="card"><div class="val">3</div><div class="lbl">Loại Trung bình (5.0–6.49)</div></div>
+  </div>
+
+  <!-- ② ĐIỂM TRUNG BÌNH -->
+  <div class="section-title">② ĐIỂM TRUNG BÌNH CÁC MÔN</div>
+  <div class="subj-grid">
+    <div class="subj-card"><div class="subj-name">Điểm TB Toán</div><div class="subj-val" style="color:#2563eb">7.02</div></div>
+    <div class="subj-card"><div class="subj-name">Điểm TB Văn</div><div class="subj-val" style="color:#7c3aed">6.74</div></div>
+    <div class="subj-card"><div class="subj-name">ĐTB TBCN</div><div class="subj-val" style="color:#0891b2">8.08</div></div>
+    <div class="subj-card"><div class="subj-name">ĐTB Điểm XTN</div><div class="subj-val" style="color:#16a34a">7.33</div></div>
+    <div class="subj-card"><div class="subj-name">Điểm XTN cao nhất</div><div class="subj-val" style="color:#f59e0b">8.75</div></div>
+    <div class="subj-card"><div class="subj-name">Điểm XTN thấp nhất</div><div class="subj-val" style="color:#dc2626">5.98</div></div>
+  </div>
+
+  <!-- ③ BIỂU ĐỒ -->
+  <div class="section-title">③ BIỂU ĐỒ PHÂN TÍCH</div>
+  <div class="chart-grid">
+
+    <div class="chart-box">
+      <h3>🏅 Phân loại học sinh theo Điểm Xét TN</h3>
+      <canvas id="chartPie"></canvas>
+    </div>
+
+    <div class="chart-box">
+      <h3>📊 Phân bố Điểm Xét Tốt Nghiệp</h3>
+      <canvas id="chartHist"></canvas>
+    </div>
+
+    <div class="chart-box">
+      <h3>📐 So sánh Điểm Toán & Văn từng học sinh</h3>
+      <canvas id="chartBar"></canvas>
+    </div>
+
+    <div class="chart-box">
+      <h3>📈 Điểm Xét TN từng học sinh (xếp theo thứ tự)</h3>
+      <canvas id="chartLine"></canvas>
+    </div>
+
+    <div class="chart-box chart-full">
+      <h3>🏫 TBCN vs Điểm Xét TN – so sánh từng học sinh</h3>
+      <canvas id="chartCompare" style="max-height:300px"></canvas>
+    </div>
+
+  </div>
+
+  <!-- ④ TIẾN ĐỘ THEO LOẠI -->
+  <div class="section-title">④ TỶ LỆ PHÂN LOẠI</div>
+  <div class="chart-box" style="max-width:600px">
+    <div class="prog-row">
+      <div class="prog-label"><span>🥇 Loại Giỏi (ĐXN ≥ 8.0)</span><span>5 / 29 đậu (17.2%)</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:17.2%;background:#16a34a"></div></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label"><span>🥈 Loại Khá (6.5 ≤ ĐXN &lt; 8.0)</span><span>21 / 29 đậu (72.4%)</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:72.4%;background:#2563eb"></div></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label"><span>🥉 Loại Trung bình (5.0 ≤ ĐXN &lt; 6.5)</span><span>3 / 29 đậu (10.3%)</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:10.3%;background:#f59e0b"></div></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label"><span>❌ Hỏng tốt nghiệp</span><span>1 / 30 (3.3%)</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:3.3%;background:#dc2626"></div></div>
+    </div>
+  </div>
+
+  <!-- ⑤ TOP 5 -->
+  <div class="section-title">⑤ TOP 5 HỌC SINH XUẤT SẮC NHẤT</div>
+  <div class="top-grid">
+    <div class="top-card rank1">
+      <div class="rank-badge">🥇</div>
+      <div class="top-name">Đoàn Tuấn Tú</div>
+      <div class="top-score">8.75</div>
+      <div class="top-gt">Nam · Toán 8.0 · Văn 7.25</div>
+    </div>
+    <div class="top-card rank2">
+      <div class="rank-badge">🥈</div>
+      <div class="top-name">Võ Thị Anh Thư</div>
+      <div class="top-score">8.68</div>
+      <div class="top-gt">Nữ · Toán 9.0 · Văn 7.75</div>
+    </div>
+    <div class="top-card rank3">
+      <div class="rank-badge">🥉</div>
+      <div class="top-name">Lê Mỹ Linh</div>
+      <div class="top-score">8.62</div>
+      <div class="top-gt">Nữ · Toán 8.5 · Văn 7.0</div>
+    </div>
+    <div class="top-card">
+      <div class="rank-badge">4️⃣</div>
+      <div class="top-name">Trần Lê Thành Đạt</div>
+      <div class="top-score">8.29</div>
+      <div class="top-gt">Nam · Toán 9.5 · Văn 6.75</div>
+    </div>
+    <div class="top-card">
+      <div class="rank-badge">5️⃣</div>
+      <div class="top-name">Nguyễn Ngọc Tuấn</div>
+      <div class="top-score">8.21</div>
+      <div class="top-gt">Nam · Toán 7.5 · Văn 7.75</div>
+    </div>
+  </div>
+
+  <!-- ⑥ BẢNG ĐIỂM CHI TIẾT -->
+  <div class="section-title">⑥ BẢNG ĐIỂM CHI TIẾT LỚP 12A6</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th class="left">Họ và tên</th>
+          <th>GT</th>
+          <th>Toán</th>
+          <th>Văn</th>
+          <th>TC1</th>
+          <th>Bài TC1</th>
+          <th>TC2</th>
+          <th>Bài TC2</th>
+          <th>TBCN</th>
+          <th>Điểm XTN</th>
+          <th>Xếp loại</th>
+          <th>Kết quả</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- ⑦ NHẬN XÉT -->
+  <div class="section-title">⑦ NHẬN XÉT & ĐÁNH GIÁ</div>
+  <div class="chart-box">
+    <p style="line-height:1.9;font-size:.92rem;color:#334155">
+      <strong>✅ Tỷ lệ tốt nghiệp:</strong> Lớp 12A6 có <strong>29/30 học sinh đậu tốt nghiệp THPT</strong>, đạt tỷ lệ <strong>96.7%</strong>, cho thấy nỗ lực học tập tốt của cả lớp.
+      <br><br>
+      <strong>📊 Phân loại kết quả:</strong> Loại <strong>Khá chiếm tỷ lệ cao nhất (72.4%)</strong> với 21/29 em đậu. Có <strong>5 em đạt loại Giỏi</strong> (Toán ≥ 8.0 điểm XTN), đặc biệt em <strong>Đoàn Tuấn Tú</strong> dẫn đầu với 8.75 điểm. <strong>3 em loại Trung bình</strong> (5.0–6.49 điểm).
+      <br><br>
+      <strong>📐 Môn Toán:</strong> Điểm trung bình Toán là <strong>7.02</strong>, phân hoá rõ rệt giữa các em — cao nhất 9.5 (Trần Lê Thành Đạt), thấp nhất 2.25 (Bành Phùng Chí Tâm). Nhìn chung học sinh có xu hướng học Toán tốt hơn Văn.
+      <br><br>
+      <strong>📝 Môn Văn:</strong> Điểm trung bình Văn là <strong>6.74</strong>. Học sinh có điểm Văn khá đồng đều, không có em đạt tuyệt đối nhưng cũng không có sự phân hoá quá lớn.
+      <br><br>
+      <strong>⚠️ Cần lưu ý:</strong> <strong>Bành Phùng Chí Tâm</strong> – học sinh duy nhất hỏng tốt nghiệp, với điểm Toán 2.25 và điểm Văn 1.0, đây là trường hợp cần được hỗ trợ và ôn luyện đặc biệt cho kỳ thi lại.
+    </p>
+  </div>
+
+</div>
+
+<footer>Báo cáo kết quả Tốt nghiệp THPT 2026 – Lớp 12A6 – THPT Xuyên Mộc &nbsp;|&nbsp; Ngày xuất: 25/07/2026</footer>
+
+<script>
+const students = [
+  {stt:1,  ten:'Lê Phước Anh',          gt:'Nam', toan:7.50, van:6.50, tc1:7.25, btc1:'LI',   tc2:6.00, btc2:'HO',   tbcn:8.03, dxtn:7.42},
+  {stt:2,  ten:'Ngũ Lê Phương Anh',     gt:'Nữ',  toan:7.50, van:7.50, tc1:5.75, btc1:'LI',   tc2:5.60, btc2:'HO',   tbcn:8.14, dxtn:7.36},
+  {stt:3,  ten:'Đỗ Viết Cường',         gt:'Nam', toan:6.75, van:5.75, tc1:4.50, btc1:'LI',   tc2:4.85, btc2:'HO',   tbcn:7.46, dxtn:6.46},
+  {stt:4,  ten:'Trần Thiên Dũng',       gt:'Nam', toan:5.25, van:7.75, tc1:5.00, btc1:'LI',   tc2:8.75, btc2:'CNCN', tbcn:8.31, dxtn:7.50},
+  {stt:5,  ten:'Trần Lê Thành Đạt',     gt:'Nam', toan:9.50, van:6.75, tc1:5.25, btc1:'N1',   tc2:8.50, btc2:'LI',   tbcn:9.08, dxtn:8.29},
+  {stt:6,  ten:'Đào Gia Hân',           gt:'Nữ',  toan:5.25, van:7.00, tc1:4.75, btc1:'N4',   tc2:6.00, btc2:'LI',   tbcn:7.52, dxtn:6.64},
+  {stt:7,  ten:'Trình Minh Học',        gt:'Nam', toan:7.75, van:6.25, tc1:6.25, btc1:'N1',   tc2:6.50, btc2:'LI',   tbcn:9.03, dxtn:7.86},
+  {stt:8,  ten:'Huỳnh Minh Huy',        gt:'Nam', toan:6.75, van:5.50, tc1:7.75, btc1:'N1',   tc2:4.50, btc2:'LI',   tbcn:7.57, dxtn:6.85},
+  {stt:9,  ten:'Hồ Quỳnh Hương',        gt:'Nữ',  toan:6.25, van:7.50, tc1:4.50, btc1:'LI',   tc2:4.95, btc2:'HO',   tbcn:7.82, dxtn:6.81},
+  {stt:10, ten:'Lê Mỹ Linh',            gt:'Nữ',  toan:8.50, van:7.00, tc1:8.00, btc1:'N1',   tc2:8.50, btc2:'LI',   tbcn:9.23, dxtn:8.62},
+  {stt:11, ten:'Lê Công Minh',          gt:'Nam', toan:7.25, van:5.50, tc1:5.50, btc1:'N1',   tc2:7.75, btc2:'LI',   tbcn:7.86, dxtn:7.18},
+  {stt:12, ten:'Phạm Gia Mỹ',           gt:'Nữ',  toan:7.50, van:6.50, tc1:6.00, btc1:'LI',   tc2:7.50, btc2:'HO',   tbcn:8.09, dxtn:7.48},
+  {stt:13, ten:'Đặng Bảo Nghi',         gt:'Nữ',  toan:7.25, van:8.00, tc1:5.50, btc1:'N1',   tc2:7.00, btc2:'HO',   tbcn:8.67, dxtn:7.80},
+  {stt:14, ten:'Phạm Hồng Nguyên',      gt:'Nữ',  toan:4.00, van:6.75, tc1:3.25, btc1:'N1',   tc2:5.10, btc2:'SU',   tbcn:7.19, dxtn:5.98},
+  {stt:15, ten:'Trương Lê Xuân Quỳnh',  gt:'Nữ',  toan:8.00, van:7.25, tc1:5.50, btc1:'LI',   tc2:7.50, btc2:'HO',   tbcn:8.68, dxtn:7.87},
+  {stt:16, ten:'Bùi Văn Sang',          gt:'Nam', toan:7.50, van:6.50, tc1:7.00, btc1:'LI',   tc2:7.35, btc2:'HO',   tbcn:8.02, dxtn:7.55},
+  {stt:17, ten:'Ngô Hữu Tài',           gt:'Nam', toan:6.25, van:6.25, tc1:6.75, btc1:'LI',   tc2:5.00, btc2:'HO',   tbcn:7.55, dxtn:6.81},
+  {stt:18, ten:'Bành Phùng Chí Tâm',    gt:'Nam', toan:2.25, van:1.00, tc1:1.45, btc1:'LI',   tc2:2.85, btc2:'HO',   tbcn:6.51, dxtn:null},
+  {stt:19, ten:'Nguyễn Ngọc Thanh',     gt:'Nam', toan:6.75, van:7.25, tc1:4.35, btc1:'LI',   tc2:5.25, btc2:'HO',   tbcn:7.35, dxtn:6.63},
+  {stt:20, ten:'Võ Thị Kim Thoa',       gt:'Nữ',  toan:8.00, van:7.50, tc1:5.00, btc1:'N1',   tc2:5.50, btc2:'HO',   tbcn:7.83, dxtn:7.17},
+  {stt:21, ten:'Bùi Minh Thư',          gt:'Nữ',  toan:8.00, van:5.75, tc1:5.75, btc1:'N1',   tc2:5.75, btc2:'LI',   tbcn:8.24, dxtn:7.28},
+  {stt:22, ten:'Võ Thị Anh Thư',        gt:'Nữ',  toan:9.00, van:7.75, tc1:7.25, btc1:'LI',   tc2:8.50, btc2:'HO',   tbcn:9.24, dxtn:8.68},
+  {stt:23, ten:'Nguyễn Thiên Toàn',     gt:'Nam', toan:6.75, van:6.75, tc1:6.75, btc1:'LI',   tc2:5.75, btc2:'HO',   tbcn:7.42, dxtn:6.96},
+  {stt:24, ten:'Phạm Thu Trang',        gt:'Nữ',  toan:5.75, van:7.00, tc1:4.10, btc1:'LI',   tc2:3.85, btc2:'HO',   tbcn:7.50, dxtn:6.34},
+  {stt:25, ten:'Phan Duy Trình',        gt:'Nam', toan:8.50, van:6.75, tc1:5.00, btc1:'LI',   tc2:4.75, btc2:'HO',   tbcn:7.57, dxtn:6.91},
+  {stt:26, ten:'Lê Phan Quang Trung',   gt:'Nam', toan:7.25, van:7.25, tc1:5.75, btc1:'LI',   tc2:4.85, btc2:'HO',   tbcn:8.06, dxtn:7.17},
+  {stt:27, ten:'Đoàn Tuấn Tú',          gt:'Nam', toan:8.00, van:7.25, tc1:8.75, btc1:'LI',   tc2:8.25, btc2:'HO',   tbcn:9.19, dxtn:8.75},
+  {stt:28, ten:'Nguyễn Ngọc Tuấn',      gt:'Nam', toan:7.50, van:7.75, tc1:8.00, btc1:'LI',   tc2:7.75, btc2:'HO',   tbcn:8.67, dxtn:8.21},
+  {stt:29, ten:'Nguyễn Triều Vũ',        gt:'Nam', toan:7.75, van:8.00, tc1:5.25, btc1:'LI',   tc2:5.75, btc2:'HO',   tbcn:7.52, dxtn:7.10},
+  {stt:30, ten:'Lê Y Tường Vy',          gt:'Nữ',  toan:6.00, van:6.75, tc1:4.00, btc1:'N1',   tc2:4.75, btc2:'LI',   tbcn:8.13, dxtn:6.75},
+];
+
+function classify(dxtn) {
+  if (dxtn === null) return { label:'Hỏng',       cls:'badge-hong' };
+  if (dxtn >= 8.0)  return { label:'Giỏi',        cls:'badge-gioi' };
+  if (dxtn >= 6.5)  return { label:'Khá',         cls:'badge-kha'  };
+  if (dxtn >= 5.0)  return { label:'Trung bình',  cls:'badge-tb'   };
+  return               { label:'Hỏng',       cls:'badge-hong' };
+}
+function scoreClass(d) {
+  if (d===null) return 'score-hong';
+  if (d>=8.0)  return 'score-gioi';
+  if (d>=6.5)  return 'score-kha';
+  if (d>=5.0)  return 'score-tb';
+  return 'score-hong';
+}
+
+// Build table
+const tbody = document.getElementById('tableBody');
+students.forEach((s,i) => {
+  const cl = classify(s.dxtn);
+  const ketqua = s.dxtn!==null ? 'Đậu' : 'Hỏng';
+  const kqBadge = s.dxtn!==null ? 'badge-dau' : 'badge-hong';
+  const row = `<tr>
+    <td>${s.stt}</td>
+    <td class="left">${s.ten}</td>
+    <td>${s.gt}</td>
+    <td>${s.toan.toFixed(2)}</td>
+    <td>${s.van.toFixed(2)}</td>
+    <td>${s.tc1.toFixed(2)}</td>
+    <td>${s.btc1}</td>
+    <td>${s.tc2.toFixed(2)}</td>
+    <td>${s.btc2}</td>
+    <td>${s.tbcn.toFixed(2)}</td>
+    <td class="${scoreClass(s.dxtn)}">${s.dxtn!==null?s.dxtn.toFixed(2):'---'}</td>
+    <td><span class="badge ${cl.cls}">${cl.label}</span></td>
+    <td><span class="badge ${kqBadge}">${ketqua}</span></td>
+  </tr>`;
+  tbody.innerHTML += row;
+});
+
+// ── CHART 1: PIE
+new Chart(document.getElementById('chartPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Giỏi (≥8.0)', 'Khá (6.5–7.99)', 'Trung bình (5.0–6.49)', 'Hỏng'],
+    datasets:[{ data:[5,21,3,1],
+      backgroundColor:['#16a34a','#2563eb','#f59e0b','#dc2626'],
+      borderWidth:2, borderColor:'#fff' }]
+  },
+  options:{ plugins:{ legend:{ position:'bottom', labels:{ font:{size:12} } } }, cutout:'55%' }
+});
+
+// ── CHART 2: HISTOGRAM
+const ranges = ['<5','5–5.9','6–6.4','6.5–6.9','7–7.4','7.5–7.9','8–8.4','8.5–8.9','≥9'];
+const hist = new Array(9).fill(0);
+students.forEach(s=>{
+  if(s.dxtn===null){hist[0]++;return;}
+  if(s.dxtn<5)    hist[0]++;
+  else if(s.dxtn<6) hist[1]++;
+  else if(s.dxtn<6.5)hist[2]++;
+  else if(s.dxtn<7) hist[3]++;
+  else if(s.dxtn<7.5)hist[4]++;
+  else if(s.dxtn<8) hist[5]++;
+  else if(s.dxtn<8.5)hist[6]++;
+  else if(s.dxtn<9) hist[7]++;
+  else hist[8]++;
+});
+new Chart(document.getElementById('chartHist'), {
+  type:'bar',
+  data:{ labels:ranges,
+    datasets:[{ label:'Số học sinh', data:hist,
+      backgroundColor:['#dc2626','#f59e0b','#f59e0b','#2563eb','#2563eb','#2563eb','#16a34a','#16a34a','#15803d'],
+      borderRadius:6 }]
+  },
+  options:{ plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true,ticks:{stepSize:1}} } }
+});
+
+// ── CHART 3: BAR Toán vs Văn
+const names = students.map(s=>s.ten.split(' ').pop());
+new Chart(document.getElementById('chartBar'), {
+  type:'bar',
+  data:{ labels:names,
+    datasets:[
+      {label:'Toán', data:students.map(s=>s.toan), backgroundColor:'rgba(37,99,235,.75)', borderRadius:4},
+      {label:'Văn',  data:students.map(s=>s.van),  backgroundColor:'rgba(124,58,237,.75)', borderRadius:4}
+    ]
+  },
+  options:{ plugins:{legend:{position:'top'}},
+    scales:{ y:{min:0,max:10,ticks:{stepSize:2}}, x:{ticks:{font:{size:9},maxRotation:45}} } }
+});
+
+// ── CHART 4: LINE Điểm XTN
+const sorted = [...students].sort((a,b)=>(a.dxtn||0)-(b.dxtn||0));
+new Chart(document.getElementById('chartLine'), {
+  type:'line',
+  data:{ labels:sorted.map(s=>s.ten.split(' ').slice(-2).join(' ')),
+    datasets:[{ label:'Điểm XTN', data:sorted.map(s=>s.dxtn||0),
+      borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,.1)',
+      fill:true, tension:.35, pointRadius:4, pointBackgroundColor:sorted.map(s=>s.dxtn>=8?'#16a34a':s.dxtn>=6.5?'#2563eb':s.dxtn>=5?'#f59e0b':'#dc2626') }]
+  },
+  options:{ plugins:{legend:{display:false}},
+    scales:{ y:{min:0,max:10,ticks:{stepSize:1}},
+             x:{ticks:{font:{size:8},maxRotation:60}} } }
+});
+
+// ── CHART 5: COMPARE TBCN vs DXTN
+new Chart(document.getElementById('chartCompare'), {
+  type:'bar',
+  data:{ labels:students.map(s=>s.ten.split(' ').pop()),
+    datasets:[
+      {label:'TBCN',      data:students.map(s=>s.tbcn), backgroundColor:'rgba(14,165,233,.7)', borderRadius:4},
+      {label:'Điểm XTN', data:students.map(s=>s.dxtn||0), backgroundColor:'rgba(22,163,74,.7)', borderRadius:4}
+    ]
+  },
+  options:{ plugins:{legend:{position:'top'}},
+    scales:{ y:{min:0,max:10,ticks:{stepSize:1}}, x:{ticks:{font:{size:9},maxRotation:45}} } }
+});
+</script>
+</body>
+</html>
